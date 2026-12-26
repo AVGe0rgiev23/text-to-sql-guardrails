@@ -1,7 +1,5 @@
 # Build Plan
 
-Status: approved.
-
 A learning/portfolio project in Python that runs on your own computer with made-up data.
 
 ## Features

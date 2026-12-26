@@ -1,6 +1,6 @@
 # Implementation Plan
 
-Status: waiting for approval. See the [build plan](BUILD_PLAN.md).
+See the [build plan](BUILD_PLAN.md).
 
 ## 1. Folder layout
 
@@ -112,5 +112,5 @@ python -m shopsql.seed
 python cli.py "How many orders were placed in March?"
 streamlit run app.py
 pytest
-python eval/run_eval.py
+python -m eval.run_eval
 ```
