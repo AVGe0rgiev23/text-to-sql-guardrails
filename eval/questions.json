@@ -1,0 +1,102 @@
+[
+  {
+    "question": "How many customers are there?",
+    "sql": "SELECT COUNT(*) FROM customers",
+    "ordered": false
+  },
+  {
+    "question": "How many products do we sell?",
+    "sql": "SELECT COUNT(*) FROM products",
+    "ordered": false
+  },
+  {
+    "question": "How many orders were placed in March 2025?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE order_date LIKE '2025-03-%'",
+    "ordered": false
+  },
+  {
+    "question": "How many orders are cancelled?",
+    "sql": "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'",
+    "ordered": false
+  },
+  {
+    "question": "List the names of the customers from Sofia.",
+    "sql": "SELECT name FROM customers WHERE city = 'Sofia'",
+    "ordered": false
+  },
+  {
+    "question": "What are the names of the products in the Books category?",
+    "sql": "SELECT name FROM products WHERE category = 'Books'",
+    "ordered": false
+  },
+  {
+    "question": "What is the price of the most expensive product?",
+    "sql": "SELECT MAX(price) FROM products",
+    "ordered": false
+  },
+  {
+    "question": "What is the average product price?",
+    "sql": "SELECT AVG(price) FROM products",
+    "ordered": false
+  },
+  {
+    "question": "Show the number of customers in each city.",
+    "sql": "SELECT city, COUNT(*) FROM customers GROUP BY city",
+    "ordered": false
+  },
+  {
+    "question": "Show the number of orders for each status.",
+    "sql": "SELECT status, COUNT(*) FROM orders GROUP BY status",
+    "ordered": false
+  },
+  {
+    "question": "Show the number of products in each category.",
+    "sql": "SELECT category, COUNT(*) FROM products GROUP BY category",
+    "ordered": false
+  },
+  {
+    "question": "Which are the 5 cheapest products? Show only their names, cheapest first.",
+    "sql": "SELECT name FROM products ORDER BY price LIMIT 5",
+    "ordered": true
+  },
+  {
+    "question": "How many items in total were ordered, counting quantity?",
+    "sql": "SELECT SUM(quantity) FROM order_items",
+    "ordered": false
+  },
+  {
+    "question": "What is the total money spent across all orders?",
+    "sql": "SELECT SUM(i.quantity * p.price) FROM order_items i JOIN products p ON p.id = i.product_id",
+    "ordered": false
+  },
+  {
+    "question": "What is the name of the product with the highest total quantity ordered?",
+    "sql": "SELECT p.name FROM order_items i JOIN products p ON p.id = i.product_id GROUP BY p.id ORDER BY SUM(i.quantity) DESC LIMIT 1",
+    "ordered": false
+  },
+  {
+    "question": "Which city has the most orders? Show only the city.",
+    "sql": "SELECT c.city FROM orders o JOIN customers c ON c.id = o.customer_id GROUP BY c.city ORDER BY COUNT(*) DESC LIMIT 1",
+    "ordered": false
+  },
+  {
+    "question": "How many customers have at least one delivered order?",
+    "sql": "SELECT COUNT(DISTINCT customer_id) FROM orders WHERE status = 'delivered'",
+    "ordered": false
+  },
+  {
+    "question": "Show the total quantity ordered for each category.",
+    "sql": "SELECT p.category, SUM(i.quantity) FROM order_items i JOIN products p ON p.id = i.product_id GROUP BY p.category",
+    "ordered": false
+  },
+  {
+    "question": "Who are the top 3 customers by money spent? Show only names, biggest spender first.",
+    "sql": "SELECT c.name FROM customers c JOIN orders o ON o.customer_id = c.id JOIN order_items i ON i.order_id = o.id JOIN products p ON p.id = i.product_id GROUP BY c.id ORDER BY SUM(i.quantity * p.price) DESC LIMIT 3",
+    "ordered": true
+  },
+  {
+    "question": "How many products cost more than 100?",
+    "sql": "SELECT COUNT(*) FROM products WHERE price > 100",
+    "ordered": false
+  }
+]
