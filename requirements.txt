@@ -1,0 +1,5 @@
+sqlglot
+google-genai
+streamlit
+python-dotenv
+pytest
