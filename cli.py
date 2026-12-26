@@ -1,11 +1,13 @@
 import sys
 
-from shopsql.pipeline import create_pipeline
-from shopsql.sql_writer import WriterError
+from shopsql.errors import ConfigError
+from shopsql.factory import create_pipeline
 
 
 def format_result(result):
     lines = [f"Status: {result.status.value}"]
+    if result.answer:
+        lines.append(result.answer)
     if result.message:
         lines.append(result.message)
     if result.sql:
@@ -23,7 +25,7 @@ def main():
     question = " ".join(sys.argv[1:]) or input("Question: ")
     try:
         pipeline = create_pipeline()
-    except WriterError as error:
+    except ConfigError as error:
         sys.exit(str(error))
     print(format_result(pipeline.ask(question)))
 

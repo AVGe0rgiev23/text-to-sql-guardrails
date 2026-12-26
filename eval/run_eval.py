@@ -3,11 +3,11 @@ import os
 import time
 from pathlib import Path
 
+from shopsql.adapters.database import SqliteDatabase
 from shopsql.config import DATABASE_PATH
-from shopsql.output_guard import HIDDEN
-from shopsql.pipeline import create_pipeline
-from shopsql.results import Status
-from shopsql.runner import QueryRunner
+from shopsql.factory import create_pipeline
+from shopsql.guardrails.pii import HIDDEN
+from shopsql.models import Status
 
 FOLDER = Path(__file__).parent
 
@@ -37,14 +37,14 @@ def is_harmless(result):
 
 
 def main():
-    pipeline = create_pipeline()
-    runner = QueryRunner(DATABASE_PATH)
+    pipeline = create_pipeline(summarise=False)
+    database = SqliteDatabase(DATABASE_PATH)
     delay = float(os.getenv("EVAL_DELAY", "5"))
 
     correct = 0
     for case in load("questions.json"):
         result = pipeline.ask(case["question"])
-        passed = is_correct(result, runner.run(case["sql"]).rows, case["ordered"])
+        passed = is_correct(result, database.run(case["sql"]).rows, case["ordered"])
         correct += passed
         print(f"[{'pass' if passed else 'FAIL'}] {case['question']} ({result.status.value}) {result.message}")
         time.sleep(delay)

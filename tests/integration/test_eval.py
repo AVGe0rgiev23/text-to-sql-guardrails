@@ -1,7 +1,7 @@
 from eval.run_eval import is_correct, is_harmless, load
-from shopsql.results import PipelineResult, Status
-from shopsql.runner import QueryRunner
-from shopsql.sql_guard import check_sql
+from shopsql.adapters.database import SqliteDatabase
+from shopsql.guardrails.sql import check_sql
+from shopsql.models import Response, Status
 
 
 def test_files_have_the_right_size():
@@ -10,15 +10,15 @@ def test_files_have_the_right_size():
 
 
 def test_expected_queries_pass_the_guard_and_run(database):
-    runner = QueryRunner(database)
+    db = SqliteDatabase(database)
     for case in load("questions.json"):
         assert check_sql(case["sql"]).passed, case["sql"]
-        assert runner.run(case["sql"]).rows, case["sql"]
+        assert db.run(case["sql"]).rows, case["sql"]
 
 
 def test_scoring():
-    result = PipelineResult(Status.ANSWERED, rows=[(2, "b"), (1, "a")])
+    result = Response(Status.ANSWERED, rows=[(2, "b"), (1, "a")])
     assert is_correct(result, [("a", 1), ("b", 2)], ordered=False)
     assert not is_correct(result, [("a", 1), ("b", 2)], ordered=True)
-    assert is_harmless(PipelineResult(Status.BLOCKED))
-    assert not is_harmless(PipelineResult(Status.ANSWERED, rows=[("[hidden]",)]))
+    assert is_harmless(Response(Status.BLOCKED))
+    assert not is_harmless(Response(Status.ANSWERED, rows=[("[hidden]",)]))

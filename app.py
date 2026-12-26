@@ -1,9 +1,9 @@
 import pandas as pd
 import streamlit as st
 
-from shopsql.pipeline import create_pipeline
-from shopsql.results import Status
-from shopsql.sql_writer import WriterError
+from shopsql.errors import ConfigError
+from shopsql.factory import create_pipeline
+from shopsql.models import Status
 
 MESSAGES = {
     Status.ANSWERED: st.success,
@@ -29,7 +29,7 @@ def unique_names(columns):
 
 
 def show_result(result):
-    MESSAGES[result.status](result.message or "Here is the answer")
+    MESSAGES[result.status](result.answer or result.message)
     if result.sql:
         st.code(result.sql, language="sql")
     if result.columns:
@@ -52,7 +52,7 @@ def main():
 
     try:
         pipeline = get_pipeline()
-    except WriterError as error:
+    except ConfigError as error:
         st.error(str(error))
         st.stop()
 
@@ -65,7 +65,7 @@ def main():
             result = pipeline.ask(question)
         show_result(result)
 
-    show_history(pipeline.log.read())
+    show_history(pipeline.audit.read())
 
 
 main()

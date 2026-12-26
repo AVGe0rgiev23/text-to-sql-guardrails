@@ -2,8 +2,8 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
-from shopsql.results import CheckResult
-from shopsql.schema import PRIVATE_COLUMNS, TABLES
+from shopsql.models import CheckResult
+from shopsql.schema import PRIVATE_COLUMNS, TABLES, public_columns
 
 WRITE_NODES = (exp.Insert, exp.Update, exp.Delete, exp.Drop, exp.Create,
                exp.Alter, exp.Command, exp.Pragma, exp.Into)
@@ -42,11 +42,21 @@ def find_star(tree):
                 return "Name the columns instead of using *"
 
 
+def find_unknown_columns(tree):
+    known = {column for table in TABLES for column in public_columns(table)}
+    known |= {alias.alias.lower() for alias in tree.find_all(exp.Alias)}
+    for table_alias in tree.find_all(exp.TableAlias):
+        known |= {column.name.lower() for column in table_alias.columns}
+    for column in tree.find_all(exp.Column):
+        if column.name.lower() not in known:
+            return f"Column does not exist: {column.name}"
+
+
 RULES = [find_writes, find_recursion, find_unknown_tables, find_private_columns, find_star]
 
 
-def fail(reason):
-    return CheckResult("sql", False, reason)
+def fail(reason, retryable=False):
+    return CheckResult("sql", False, reason, retryable)
 
 
 def check_sql(sql):
@@ -67,5 +77,9 @@ def check_sql(sql):
         reason = rule(tree)
         if reason:
             return fail(reason)
+
+    reason = find_unknown_columns(tree)
+    if reason:
+        return fail(reason, retryable=True)
 
     return CheckResult("sql", True)

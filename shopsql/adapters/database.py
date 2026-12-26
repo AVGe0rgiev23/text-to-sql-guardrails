@@ -2,24 +2,18 @@ import sqlite3
 import time
 from contextlib import closing
 from pathlib import Path
+from typing import Protocol
 
 from shopsql.config import MAX_ROWS, TIMEOUT_SECONDS
-from shopsql.results import QueryResult
+from shopsql.errors import QueryBlocked, QueryError, QueryTimeout
+from shopsql.models import QueryResult
 from shopsql.schema import TABLES, public_columns
 
 MAX_VALUE_BYTES = 1_000_000
 
 
-class QueryBlocked(Exception):
-    pass
-
-
-class QueryTimeout(Exception):
-    pass
-
-
-class QueryError(Exception):
-    pass
+class Database(Protocol):
+    def run(self, sql: str) -> QueryResult: ...
 
 
 def can_read(table, column):
@@ -28,7 +22,7 @@ def can_read(table, column):
     return column == "" or column in public_columns(table)
 
 
-class QueryRunner:
+class SqliteDatabase:
     def __init__(self, path, max_rows=MAX_ROWS, timeout=TIMEOUT_SECONDS):
         self.path = Path(path)
         self.max_rows = max_rows

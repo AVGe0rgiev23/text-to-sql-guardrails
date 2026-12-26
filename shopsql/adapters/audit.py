@@ -1,23 +1,23 @@
 import json
-from datetime import datetime
+from dataclasses import asdict
 from pathlib import Path
+from typing import Protocol
+
+from shopsql.models import AuditRecord
 
 
-class AuditLog:
+class AuditSink(Protocol):
+    def write(self, record: AuditRecord) -> None: ...
+
+
+class JsonlAuditLog:
     def __init__(self, path):
         self.path = Path(path)
 
-    def write(self, question, result):
-        entry = {
-            "time": datetime.now().isoformat(timespec="seconds"),
-            "question": question,
-            "status": result.status.value,
-            "sql": result.sql,
-            "message": result.message,
-        }
+    def write(self, record):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(entry) + "\n")
+            file.write(json.dumps(asdict(record)) + "\n")
 
     def read(self, limit=10):
         if not self.path.exists():

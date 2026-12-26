@@ -8,7 +8,7 @@ PATTERNS = [
 ]
 
 
-def mask_value(value):
+def redact_text(value):
     if not isinstance(value, str):
         return value
     for pattern in PATTERNS:
@@ -16,5 +16,5 @@ def mask_value(value):
     return value
 
 
-def mask_rows(rows):
-    return [tuple(mask_value(value) for value in row) for row in rows]
+def redact_rows(rows):
+    return [tuple(redact_text(value) for value in row) for row in rows]

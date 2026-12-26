@@ -1,6 +1,6 @@
 import pytest
 
-from shopsql.sql_guard import check_sql
+from shopsql.guardrails.sql import check_sql
 
 BAD = [
     "DELETE FROM orders",
@@ -40,3 +40,13 @@ def test_bad_sql_is_blocked(sql):
 @pytest.mark.parametrize("sql", GOOD)
 def test_good_sql_passes(sql):
     assert check_sql(sql).passed, check_sql(sql).reason
+
+
+def test_invented_column_can_be_retried():
+    result = check_sql("SELECT salary FROM customers")
+    assert not result.passed
+    assert result.retryable
+
+
+def test_private_column_cannot_be_retried():
+    assert not check_sql("SELECT email FROM customers").retryable
